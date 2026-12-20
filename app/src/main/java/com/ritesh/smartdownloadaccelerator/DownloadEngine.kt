@@ -26,7 +26,11 @@ class DownloadEngine(private val context: Context) {
                 val supportsRanges = probe.getHeaderField("Accept-Ranges").equals("bytes", true)
                 val disposition = probe.getHeaderField("Content-Disposition") ?: ""
                 probe.disconnect()
-                val rawName = Regex("filename\*?=(?:UTF-8''|\\\")?([^;\\\"]+)").find(disposition)?.groupValues?.get(1)
+                val filenameParameter = disposition.split(";")
+                    .map { it.trim() }
+                    .firstOrNull { it.startsWith("filename=", true) || it.startsWith("filename*=", true) }
+                val rawHeaderName = filenameParameter?.substringAfter("=")?.trim()?.trim('"')
+                val rawName = rawHeaderName?.substringAfter("''", rawHeaderName)
                     ?: url.path.substringAfterLast('/').ifBlank { "download-${System.currentTimeMillis()}.bin" }
                 val name = rawName.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "download.bin" }
                 val dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
