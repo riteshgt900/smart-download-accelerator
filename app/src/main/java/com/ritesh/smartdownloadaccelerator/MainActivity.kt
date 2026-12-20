@@ -19,7 +19,7 @@ class MainActivity : Activity() {
         engine = DownloadEngine(this)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(14,14,14,8) }
         root.addView(TextView(this).apply { text = "Smart Download Accelerator"; textSize = 22f; setPadding(0,8,0,10) })
-        address = EditText(this).apply { hint = "Website or direct download URL"; singleLine = true }
+        address = EditText(this).apply { hint = "Website or direct download URL"; isSingleLine = true }
         root.addView(address)
         val buttons = LinearLayout(this)
         buttons.addView(Button(this).apply { text = "Browse"; setOnClickListener { navigate() } }, LinearLayout.LayoutParams(0,-2,1f))
