@@ -236,6 +236,25 @@ class MainActivity : Activity() {
             settings.setSupportMultipleWindows(false)
             webChromeClient = WebChromeClient()
             webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(view: WebView?, request: android.webkit.WebResourceRequest?): android.webkit.WebResourceResponse? {
+                    val requestUrl = request?.url ?: return null
+                    if (AdBlocker.isEnabled(this@MainActivity) && AdBlocker.shouldBlock(requestUrl)) {
+                        AdBlocker.recordBlocked()
+                        return android.webkit.WebResourceResponse("text/plain", "UTF-8", 204, "No Content", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
+                    }
+                    return super.shouldInterceptRequest(view, request)
+                }
+
+                @Suppress("DEPRECATION")
+                override fun shouldInterceptRequest(view: WebView?, url: String?): android.webkit.WebResourceResponse? {
+                    val requestUrl = try { Uri.parse(url ?: return null) } catch (_: Exception) { return null }
+                    if (AdBlocker.isEnabled(this@MainActivity) && AdBlocker.shouldBlock(requestUrl)) {
+                        AdBlocker.recordBlocked()
+                        return android.webkit.WebResourceResponse("text/plain", "UTF-8", 204, "No Content", emptyMap(), java.io.ByteArrayInputStream(ByteArray(0)))
+                    }
+                    return super.shouldInterceptRequest(view, url)
+                }
+
                 override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
                     browserAddress?.setText(url ?: "")
                 }
@@ -345,6 +364,26 @@ class MainActivity : Activity() {
             }
             addView(seek)
             addView(text("More segments can help on some servers, but do not bypass your Wi-Fi, ISP or server bandwidth limit. Start with 4.", 12f, secondaryText()))
+        })
+        content.addView(space(8))
+        content.addView(card {
+            addView(text("Privacy & ad blocking", 16f, primaryText(), true))
+            addView(space(4))
+            addView(text("Blocks many known advertising, tracking and analytics hosts in the built-in browser. This does not filter other apps or every first-party ad.", 12f, secondaryText()))
+            addView(space(8))
+            val adSwitch = Switch(this@MainActivity).apply {
+                text = "Enable strong browser ad blocker"
+                setTextColor(primaryText())
+                isChecked = AdBlocker.isEnabled(this@MainActivity)
+                setOnCheckedChangeListener { _, checked ->
+                    AdBlocker.setEnabled(this@MainActivity, checked)
+                    Toast.makeText(this@MainActivity, if (checked) "Browser ad blocker enabled." else "Browser ad blocker disabled.", Toast.LENGTH_SHORT).show()
+                }
+            }
+            addView(adSwitch)
+            addView(space(4))
+            addView(text("Blocked requests this session: " + AdBlocker.blockedCount(), 12f, accent()))
+            addView(text("Filtering happens locally in WebView. Some sites may need their own ads or consent scripts to function; turn this off if a site breaks.", 11f, secondaryText()))
         })
         content.addView(space(8))
         content.addView(card {

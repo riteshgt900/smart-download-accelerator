@@ -4,6 +4,8 @@ A native Android download manager with an integrated browser and a resumable HTT
 
 ## Current capabilities
 
+- Built-in WebView ad and tracker blocking, enabled by default, with a settings toggle and session blocked-request counter. Uses a local host denylist and common ad URL patterns; filtering applies only to the app's built-in browser, not other apps.
+
 - Native dashboard with dark and light themes.
 - Built-in WebView browser with download interception.
 - Page link grabber and basic video/audio source URL detection when the page exposes direct media URLs.
